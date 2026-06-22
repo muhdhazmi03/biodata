@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV · Computer Engineering</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #0a0c10;
+            color: #d0d9e6;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ---------- ANIMATED BG: CIRCUIT + PARTICLES ---------- */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* subtle scanline overlay */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0, 255, 255, 0.015) 0px,
+                    rgba(0, 255, 255, 0.015) 2px,
+                    transparent 2px,
+                    transparent 6px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ---------- MAIN WRAPPER ---------- */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ---------- GLOW & NEON UTILITIES ---------- */
+        .neon-text {
+            color: #00f0ff;
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.3), 0 0 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .glow-border {
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.04);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .glow-border:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.08);
+        }
+
+        /* ---------- HEADER / HERO ---------- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.08);
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #00f0ff;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #00f0ff 90%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero .subtitle {
+            font-size: 1.15rem;
+            color: #8aa0b8;
+            font-weight: 400;
+            max-width: 600px;
+        }
+
+        .hero .subtitle span {
+            color: #00f0ff;
+            font-weight: 500;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .hero-stats .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #8aa0b8;
+        }
+        .hero-stats .stat .num {
+            font-weight: 700;
+            color: #d0d9e6;
+            font-size: 1.1rem;
+        }
+        .hero-stats .stat .icon {
+            color: #00f0ff;
+            font-size: 1.2rem;
+        }
+
+        /* ---------- SECTION COMMON ---------- */
+        section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            color: #eef4fa;
+        }
+        .section-title .accent-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.25), transparent);
+        }
+        .section-title .icon {
+            color: #00f0ff;
+            font-size: 1.5rem;
+        }
+
+        /* ---------- SUMMARY CARD ---------- */
+        .summary-card {
+            background: rgba(18, 26, 34, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 1.8rem 2rem;
+            border: 1px solid rgba(0, 240, 255, 0.08);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: transform 0.25s ease, box-shadow 0.3s;
+        }
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+        }
+        .summary-card p {
+            font-size: 1.05rem;
+            color: #c8d4e0;
+        }
+
+        /* ---------- GRID LAYOUTS ---------- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* ---------- CARDS ---------- */
+        .card {
+            background: rgba(14, 22, 30, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 14px;
+            padding: 1.5rem 1.6rem;
+            border: 1px solid rgba(0, 240, 255, 0.07);
+            transition: transform 0.2s ease, border-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+            height: 100%;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(0, 240, 255, 0.25);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #eef4fa;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card h3 .badge {
+            font-size: 0.65rem;
+            background: rgba(0, 240, 255, 0.12);
+            color: #00f0ff;
+            padding: 0.1rem 0.7rem;
+            border-radius: 20px;
+            font-weight: 400;
+        }
+        .card p,
+        .card li {
+            color: #b0c2d4;
+            font-size: 0.95rem;
+        }
+        .card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .card ul li {
+            padding: 0.25rem 0;
+            padding-left: 1.3rem;
+            position: relative;
+        }
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #00f0ff;
+            opacity: 0.6;
+        }
+
+        .card .meta {
+            font-size: 0.8rem;
+            color: #6a849e;
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.02em;
+        }
+
+        /* ---------- SKILLS TAGS ---------- */
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.7rem;
+            margin-top: 0.5rem;
+        }
+        .skill-tag {
+            background: rgba(0, 240, 255, 0.06);
+            border: 1px solid rgba(0, 240, 255, 0.10);
+            border-radius: 30px;
+            padding: 0.2rem 1rem;
+            font-size: 0.8rem;
+            color: #b8d0e6;
+            transition: all 0.2s;
+            letter-spacing: 0.01em;
+        }
+        .skill-tag:hover {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: rgba(0, 240, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.04);
+        }
+
+        .skill-group-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #6a849e;
+            margin-top: 0.6rem;
+            margin-bottom: 0.2rem;
+            font-weight: 600;
+        }
+
+        /* ---------- TIMELINE / EDUCATION ---------- */
+        .edu-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .edu-item .title {
+            font-weight: 600;
+            color: #eef4fa;
+            font-size: 1.05rem;
+        }
+        .edu-item .sub {
+            color: #8aa0b8;
+            font-size: 0.9rem;
+        }
+        .edu-item .cgpa {
+            color: #00f0ff;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* ---------- CERT BADGES ---------- */
+        .cert-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1rem;
+        }
+        .cert-list .cert-item {
+            background: rgba(0, 240, 255, 0.04);
+            border: 1px solid rgba(0, 240, 255, 0.06);
+            border-radius: 30px;
+            padding: 0.25rem 1.2rem;
+            font-size: 0.85rem;
+            color: #c0d2e4;
+            transition: all 0.2s;
+        }
+        .cert-list .cert-item:hover {
+            background: rgba(0, 240, 255, 0.08);
+            border-color: rgba(0, 240, 255, 0.2);
+        }
+        .cert-list .cert-item .award-icon {
+            color: #ffd700;
+            margin-right: 0.3rem;
+        }
+
+        /* ---------- REFERENCES ---------- */
+        .ref-card {
+            background: rgba(14, 22, 30, 0.6);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            border-left: 3px solid #00f0ff;
+        }
+        .ref-card .name {
+            font-weight: 600;
+            color: #eef4fa;
+        }
+        .ref-card .role {
+            color: #8aa0b8;
+            font-size: 0.9rem;
+        }
+        .ref-card .email {
+            color: #6a849e;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        /* ---------- ANIMATIONS (reveal) ---------- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .hero-stats {
+                gap: 1.2rem;
+            }
+            .summary-card {
+                padding: 1.2rem 1.2rem;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+            .container {
+                padding: 1rem 1rem 3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+            .hero .subtitle {
+                font-size: 0.95rem;
+            }
+            .section-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* ---------- SCROLLBAR ---------- */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0c10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a2a3a;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a4a5a;
+        }
+
+        /* small decorative circuit line */
+        .circuit-divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.15), rgba(0, 240, 255, 0.05), transparent);
+            margin: 0.5rem 0 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== PARTICLE CANVAS ====== -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ====== MAIN CONTAINER ====== -->
+    <div class="container">
+
+        <!-- ====== HERO ====== -->
+        <header class="hero reveal">
+            <div class="hero-badge">⚡ Electronik Engineering  Technology · 2025</div>
+            <h1>Muhammad Hazmi</h1>
+            <p class="subtitle">
+                Electronic Engineering graduate · <span>IoT</span>, <span>Embedded</span> &amp; <span>AI</span> enthusiast
+            </p>
+            <div class="hero-stats">
+                <div class="stat"><span class="icon">🎯</span> <span class="num">3.78</span> CGPA</div>
+                <div class="stat"><span class="icon">🏅</span> <span class="num">3×</span> Dean's Award</div>
+                <div class="stat"><span class="icon">🥇</span> <span class="num">Gold</span> UniMAP Innovation</div>
+            </div>
+        </header>
+
+        <!-- ====== SUMMARY ====== -->
+        <section class="reveal">
+            <div class="summary-card">
+                <p>
+                    Motivated Electronic Engineering graduate with strong interests in <strong style="color:#00f0ff;">software development</strong>,
+                    <strong style="color:#00f0ff;">embedded systems</strong>, <strong style="color:#00f0ff;">Internet of Things (IoT)</strong>,
+                    and <strong style="color:#00f0ff;">artificial intelligence</strong>. Through academic projects and industrial exposure,
+                    I have developed problem-solving, teamwork, and technical skills. Eager to contribute to engineering projects
+                    while continuing to grow professionally.
+                </p>
+            </div>
+        </section>
+
+        <!-- ====== EDUCATION + EXPERIENCE ====== -->
+        <div class="grid-2">
+            <!-- EDUCATION -->
+            <section class="reveal-left">
+                <div class="section-title">
+                    <span class="icon">🎓</span> Education
+                    <span class="accent-line"></span>
+                </div>
+                <div class="card" style="border-left: 3px solid #00f0ff;">
+                    <div class="edu-item">
+                        <span class="title">Universiti Malaysia Perlis (UniMAP)</span>
+                        <span class="sub">Bachelor of Engineering Technology (Electronic System) (Hons.)</span>
+                        <span class="meta">Oct 2021 – Aug 2025</span>
+                        <span class="cgpa">CGPA: 3.78</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EXPERIENCE -->
+            <section class="reveal-right">
+                <div class="section-title">
+                    <span class="icon">💼</span> Experience
+                    <span class="accent-line"></span>
+                </div>
+                <div class="card" style="border-left: 3px solid #00f0ff;">
+                    <h3>Intel Technology Malaysia Sdn. Bhd. <span class="badge">Penang</span></h3>
+                    <div class="meta">Feb 2025 – Aug 2025 · Internship</div>
+                    <ul>
+                        <li>Assisted engineers in automated testing activities.</li>
+                        <li>Supported production data analysis and reporting.</li>
+                        <li>Participated in IoT-based predictive maintenance projects.</li>
+                        <li>Prepared technical documentation and reports.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- ====== PROJECTS ====== -->
+        <section class="reveal">
+            <div class="section-title">
+                <span class="icon">⚙️</span> Projects
+                <span class="accent-line"></span>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>🅿️ Smart Parking Monitoring</h3>
+                    <div class="meta">ESP32 · Firebase</div>
+                    <p>IoT-based parking availability monitoring using ESP32 and Firebase. Real-time slot detection and cloud sync.</p>
+                </div>
+                <div class="card">
+                    <h3>📘 Student Academic Guidance</h3>
+                    <div class="meta">PHP · MySQL</div>
+                    <p>Web-based academic recommendation system that suggests courses based on student performance and interests.</p>
+                </div>
+                <div class="card">
+                    <h3>🏠 Smart Home Automation</h3>
+                    <div class="meta">ESP8266</div>
+                    <p>Remote monitoring and appliance control via ESP8266 with a custom web interface and voice integration.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== SKILLS ====== -->
+        <section class="reveal">
+            <div class="section-title">
+                <span class="icon">🔧</span> Technical Skills
+                <span class="accent-line"></span>
+            </div>
+            <div class="card">
+                <div class="skill-group-label">Programming</div>
+                <div class="skill-tags">
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">Java</span>
+                    <span class="skill-tag">C++</span>
+                    <span class="skill-tag">JavaScript</span>
+                    <span class="skill-tag">HTML</span>
+                    <span class="skill-tag">CSS</span>
+                </div>
+
+                <div class="skill-group-label">Tools &amp; Platforms</div>
+                <div class="skill-tags">
+                    <span class="skill-tag">GitHub</span>
+                    <span class="skill-tag">VS Code</span>
+                    <span class="skill-tag">Arduino IDE</span>
+                    <span class="skill-tag">MATLAB</span>
+                    <span class="skill-tag">Proteus</span>
+                </div>
+
+                <div class="skill-group-label">Hardware</div>
+                <div class="skill-tags">
+                    <span class="skill-tag">ESP32</span>
+                    <span class="skill-tag">ESP8266</span>
+                    <span class="skill-tag">Arduino Uno</span>
+                    <span class="skill-tag">Raspberry Pi</span>
+                </div>
+
+                <div class="skill-group-label">Database</div>
+                <div class="skill-tags">
+                    <span class="skill-tag">MySQL</span>
+                    <span class="skill-tag">Firebase</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== CERTIFICATIONS & AWARDS ====== -->
+        <section class="reveal">
+            <div class="section-title">
+                <span class="icon">🏆</span> Certifications &amp; Awards
+                <span class="accent-line"></span>
+            </div>
+            <div class="card">
+                <div class="cert-list">
+                    <span class="cert-item"><span class="award-icon">⭐</span> Dean's Award (Sem 2, 4, 6)</span>
+                    <span class="cert-item"><span class="award-icon">🥇</span> Gold Medal, UniMAP Innovation Competition 2024</span>
+                    <span class="cert-item">📡 Cisco Networking Essentials</span>
+                    <span class="cert-item">📊 Google Data Analytics Certificate</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====== LANGUAGES + REFERENCES ====== -->
+        <div class="grid-2">
+            <!-- LANGUAGES -->
+            <section class="reveal-left">
+                <div class="section-title">
+                    <span class="icon">🌐</span> Languages
+                    <span class="accent-line"></span>
+                </div>
+                <div class="card">
+                    <div class="skill-tags">
+                        <span class="skill-tag" style="font-size:0.9rem; padding:0.3rem 1.2rem;">🇲🇾 Malay · Native</span>
+                        <span class="skill-tag" style="font-size:0.9rem; padding:0.3rem 1.2rem;">🇬🇧 English · Fluent</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REFERENCES -->
+            <section class="reveal-right">
+                <div class="section-title">
+                    <span class="icon">📌</span> Reference
+                    <span class="accent-line"></span>
+                </div>
+                <div class="ref-card">
+                    <div class="name">Ts. Dr. Ahmad Faizal Bin Mohd Noor</div>
+                    <div class="role">Senior Lecturer, School of Computer Engineering, UniMAP</div>
+                    <div class="email">✉️ faizal@unimap.edu.my</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- footer -->
+        <div class="circuit-divider" style="margin-top:2.5rem;"></div>
+        <div style="text-align:center; font-size:0.8rem; color:#3a4a5a; letter-spacing:0.1em; padding-top:1rem;">
+            ◈ 2026 · Computer Engineering Portfolio ◈
+        </div>
+
+    </div>
+
+    <!-- ====== JAVASCRIPT: PARTICLES + REVEAL ====== -->
+    <script>
+        // ------------------------------------------------------------
+        // 1. PARTICLE NETWORK (circuit / electronic vibe)
+        // ------------------------------------------------------------
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let w, h;
+        let particles = [];
+        const PARTICLE_COUNT = 80;
+        const CONNECTION_DIST = 140;
+        const MOUSE_RADIUS = 200;
+
+        let mouse = { x: null, y: null };
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = 1.5 + Math.random() * 2;
+                this.baseColor = `hsl(${190 + Math.random() * 30}, 80%, 60%)`;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // bounce
+                if (this.x < 0 || this.x > w) this.vx *= -1;
+                if (this.y < 0 || this.y > h) this.vy *= -1;
+
+                // mouse repulsion / attraction (subtle)
+                if (mouse.x !== null) {
+                    const dx = this.x - mouse.x;
+                    const dy = this.y - mouse.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < MOUSE_RADIUS && dist > 0) {
+                        const force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS * 0.02;
+                        this.x += (dx / dist) * force;
+                        this.y += (dy / dist) * force;
+                    }
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.baseColor;
+                ctx.shadowColor = 'rgba(0, 240, 255, 0.3)';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push(new Particle());
+        }
+
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < CONNECTION_DIST) {
+                        const alpha = 1 - (dist / CONNECTION_DIST);
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${alpha * 0.25})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, w, h);
+            particles.forEach(p => p.update());
+            particles.forEach(p => p.draw());
+            drawLines();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // mouse tracking
+        window.addEventListener('mousemove', e => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        // ------------------------------------------------------------
+        // 2. SCROLL REVEAL (Intersection Observer)
+        // ------------------------------------------------------------
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(el => observer.observe(el));
+
+        // also trigger for any that are already visible on load
+        setTimeout(() => {
+            revealElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.85) {
+                    el.classList.add('visible');
+                }
+            });
+        }, 200);
+    </script>
+
+</body>
+</html>
